@@ -38,3 +38,28 @@ Flask giảm chi phí xử lý mỗi lần xem. Nó không loại bỏ thời gi
 gói hosting cho dịch vụ ngủ. Các số đo cục bộ không phải số đo tốc độ Render.
 
 Bản Streamlit trước khi chuyển nằm tại `backups/before_flask_20261114/` trong dự án gốc.
+
+## Khắc phục bản cập nhật lỗi ngày 27/11/2026
+
+`app.py` đã bị thay bằng bản Streamlit trong khi requirements và Gunicorn vẫn dành
+cho Flask. Đã khôi phục điểm khởi động `from viewer import app, run_local` và sao
+lưu tệp trước sửa tại `backups/before_render_fix_20261127/` trong dự án gốc.
+Giữ bảng tổng hợp 4 cấp học và nhận diện tên sheet Master mới cập nhật.
+
+Trước khi đóng gói có thể chạy `python check_deploy.py` để kiểm tra chính tệp
+`app.py` mà Gunicorn sẽ nạp, 33 biểu, trang chủ và API đọc Excel 0.M1.
+Script đóng gói bản nhẹ lấy mã từ `webapp/`, không lấy từ clone Streamlit cũ.
+
+Nếu đưa **nội dung bên trong webapp** lên gốc repository, để Root Directory trống.
+Nếu repository chứa **thư mục webapp**, đặt Root Directory là `webapp`.
+Khi cập nhật dịch vụ Render cũ, cần sửa Build/Start Command trong Settings;
+việc upload render.yaml đơn thuần không thay lệnh chạy đang lưu của dịch vụ đó.
+
+Nhận diện log thường gặp:
+
+- `No module named streamlit` hoặc `pandas`: vẫn đang nạp app.py Streamlit cũ.
+- `Failed to find attribute 'app'`: app.py chưa xuất đối tượng Flask.
+- `gunicorn: command not found`: kiểm tra Build Command và requirements.txt đúng thư mục.
+- `No module named viewer`/`excel_tables`: chưa tải đủ tệp Python cùng thư mục app.py.
+- `TemplateNotFound`: thiếu templates/index.html.
+- HTTP 503 tại /healthz: kiểm tra thư mục outputs và các Excel/JSON đã upload.

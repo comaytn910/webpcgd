@@ -12,6 +12,21 @@ from flask import Flask, abort, jsonify, render_template, request, send_file
 BASE = Path(__file__).resolve().parent
 MASTER = 'SO_CAI_TONG_HOP_PCGD_2026_THAI_NGUYEN.xlsx'
 REPORTS = ['BAO_CAO_DOI_SOAT_60_QUY_TAC_PCGD_2026.xlsx', 'BAO_CAO_DOI_SOAT_63_QUY_TAC_PCGD_2026.xlsx']
+LEVEL_FILES = {
+    'MN': ('Mầm non', 'MN.xlsx', 'TONG_HOP_TOAN_TINH_MN_2026.xlsx'),
+    'TH': ('Tiểu học', 'TH.xlsx', 'TONG_HOP_TOAN_TINH_TH_2026.xlsx'),
+    'THCS': ('THCS', 'THCS.xlsx', 'TONG_HOP_TOAN_TINH_THCS_2026.xlsx'),
+    'XMC': ('Xóa mù chữ', 'XMC.xlsx', 'TONG_HOP_TOAN_TINH_XMC_2026.xlsx'),
+}
+MASTER_ALIASES = dict(zip(
+    [f'{group}.M{i}' for group, count in ((0, 7), (1, 7), (2, 10), (3, 9)) for i in range(1, count + 1)],
+    ['MN_M1', 'MN_M2', 'MN_M3', 'MN_TK toàn tỉnh', 'MN_M5_TAI_CHINH', 'MN_M6_KHUYT_TAT', 'MN_M7_SO_THEO_DOI',
+     'TH_1. TE_TH', 'TH_2. GV_TH', 'TH_3. CSVC_TH', 'TH_4. KQ_TH', 'TH_5. KT_TH', 'TH_6. NGOAI_DI_TH', 'TH_7. NGOAI_DEN_TH',
+     'THCS_1. THONG KE TTN', '2. TONG HOP HUY DONG (mau 2.1)', 'THCS_3. THCS (mau 2.2)', 'THCS_4. CSVC', 'THCS_5. Doi ngu GV',
+     'THCS_6. KT_THCS', 'THCS_7. NGOAI_DI_THCS', 'THCS_8. NGOAI_DEN_THCS', 'THCS_9. HUY_DONG_15_21', 'THCS_10. HIEU_QUA_18_21',
+     '1.Thong ke dat chuan XMC(15-25)', '2.Thong ke dat chuan XMC(15-35)', '3.Thong ke dat chuan XMC(15-60)',
+     '4. Hien trang MC muc 1(15-25)', '5. Hien trang MC muc 1(15-35)', '6. Hien trang MC muc 1(15-60)',
+     '7. Hien trang MC muc 2(15-25)', '8. Hien trang MC muc 2(15-35)', '9. Hien trang MC muc 2(15-60)']))
 app = Flask(__name__)
 app.json.ensure_ascii = False
 app.config['DATA_DIR'] = str(BASE / 'outputs')
@@ -55,18 +70,27 @@ def catalogue():
         titles = workbook_sheets(name)
         if not titles:
             name = MASTER
-            titles = (code,) if code in workbook_sheets(MASTER) else ()
+            names = workbook_sheets(MASTER)
+            title = next((s for s in names if s.strip() in (code, MASTER_ALIASES.get(code))), None)
+            titles = (title,) if title else ()
         for title in titles:
             tabs.append(dict(id=len(tabs) + 1, code=code, title=title, filename=name))
     report = next((name for name in REPORTS if (data_dir() / name).is_file()), None)
     if report:
         for title in workbook_sheets(report):
             tabs.append(dict(id=len(tabs) + 1, code='audit', title=title, filename=report))
+    for level, (label, *files) in LEVEL_FILES.items():
+        name = next((name for name in files if (data_dir() / name).is_file()), None)
+        if name:
+            for title in workbook_sheets(name):
+                if not title.upper().startswith(('NHAP', 'DU PHONG', 'CHUYEN')):
+                    tabs.append(dict(id=len(tabs) + 1, code='level:' + level, title=title, filename=name))
     return tabs
 
 
 def allowed_files():
-    result = {MASTER, *REPORTS}
+    result = {MASTER, *REPORTS, 'BO_DATA_TONG_HOP_4_CAP_2026.zip'}
+    result.update(name for _, *files in LEVEL_FILES.values() for name in files)
     for item in read_json('summary_dashboard.json').get('sheets', {}).values():
         name = item.get('excel_file', '')
         if name and Path(name).name == name and '/' not in name and '\\' not in name:
@@ -81,6 +105,8 @@ def index():
     report = next((n for n in REPORTS if (data_dir() / n).is_file()), None)
     tabs = catalogue()
     return render_template('index.html', dashboard=dashboard, metadata=metadata, tabs=tabs,
+                           levels={'level:' + key: {'name': value[0]} for key, value in LEVEL_FILES.items()},
+                           bundle='BO_DATA_TONG_HOP_4_CAP_2026.zip' if (data_dir() / 'BO_DATA_TONG_HOP_4_CAP_2026.zip').is_file() else None,
                            master=MASTER if (data_dir() / MASTER).is_file() else None, report=report)
 
 
