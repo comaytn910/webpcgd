@@ -20,9 +20,22 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# Đường dẫn thư mục outputs tương đối trong webapp
+# Đường dẫn thư mục dữ liệu linh hoạt (tự thích ứng dù Người đẹp up cả thư mục outputs/ hay up thẳng các file ra ngoài root)
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
-OUTPUTS_DIR = os.path.join(CURRENT_DIR, "outputs")
+
+def get_data_file_path(filename):
+    """Tìm đường dẫn tệp dữ liệu linh hoạt ở cả outputs/ và thư mục hiện tại."""
+    candidates = [
+        os.path.join(CURRENT_DIR, "outputs", filename),
+        os.path.join(CURRENT_DIR, filename),
+        os.path.join(CURRENT_DIR, "..", "outputs", filename)
+    ]
+    for c in candidates:
+        if os.path.exists(c):
+            return c
+    return candidates[0]
+
+OUTPUTS_DIR = os.path.join(CURRENT_DIR, "outputs") if os.path.exists(os.path.join(CURRENT_DIR, "outputs")) else CURRENT_DIR
 
 # ---------------------------------------------------------
 # TÙY CHỈNH GIAO DIỆN CSS PHONG CÁCH HÀNH CHÍNH TRANG NHÃ
@@ -119,7 +132,7 @@ st.markdown("""
 @st.cache_data(ttl=3600, show_spinner=False)
 def load_summary_dashboard():
     """Đọc dữ liệu tổng kết từ summary_dashboard.json."""
-    path = os.path.join(OUTPUTS_DIR, "summary_dashboard.json")
+    path = get_data_file_path("summary_dashboard.json")
     if os.path.exists(path):
         try:
             with open(path, "r", encoding="utf-8") as f:
@@ -131,7 +144,7 @@ def load_summary_dashboard():
 @st.cache_data(ttl=3600, show_spinner=False)
 def load_metadata():
     """Đọc thông tin độ mới từ last_sync_metadata.json."""
-    path = os.path.join(OUTPUTS_DIR, "last_sync_metadata.json")
+    path = get_data_file_path("last_sync_metadata.json")
     if os.path.exists(path):
         try:
             with open(path, "r", encoding="utf-8") as f:
@@ -142,15 +155,56 @@ def load_metadata():
 
 @st.cache_data(ttl=3600, show_spinner=False)
 def read_excel_sheet_cached(file_name, sheet_name=None):
-    """Đọc một sheet cụ thể trong file Excel với cache bộ nhớ."""
-    full_path = os.path.join(OUTPUTS_DIR, file_name)
+    """Đọc một sheet cụ thể trong file Excel với xử lý sạch triệt để None/NaN."""
+    full_path = get_data_file_path(file_name)
     if not os.path.exists(full_path):
         return None
     try:
+        # 1. Đọc thô toàn bộ sheet không áp đặt header sai
         if sheet_name:
-            df = pd.read_excel(full_path, sheet_name=sheet_name)
+            df = pd.read_excel(full_path, sheet_name=sheet_name, header=None)
         else:
-            df = pd.read_excel(full_path)
+            df = pd.read_excel(full_path, header=None)
+            
+        # 2. Xóa sạch mọi giá trị NaN / None thành chuỗi rỗng
+        df = df.fillna("")
+        
+        # 3. Tự động nhận diện dòng tiêu đề chuẩn
+        header_row_idx = None
+        for idx in range(min(12, len(df))):
+            row_vals = [str(x).strip() for x in df.iloc[idx].values if str(x).strip()]
+            row_str = " ".join([x.upper() for x in row_vals])
+            if ("STT" in row_str or "MÃ QUY TẮC" in row_str or "XÃ/PHƯỜNG" in row_str or "TÊN XÃ" in row_str or "ĐƠN VỊ" in row_str) and len(row_vals) >= 3:
+                header_row_idx = idx
+                break
+                
+        if header_row_idx is not None:
+            raw_headers = df.iloc[header_row_idx].tolist()
+            headers = []
+            for i, val in enumerate(raw_headers):
+                txt = str(val).strip()
+                headers.append(txt if txt and txt.lower() not in ['none', 'nan', '<na>'] else f"Cột {i+1}")
+            df_data = df.iloc[header_row_idx + 1:].copy()
+            df_data.columns = headers
+            df = df_data.reset_index(drop=True)
+        else:
+            # Đối với sheet tổng hợp (như TONG_HOP_THU): gán tên cột A, B, C... chuẩn Excel
+            df.columns = [openpyxl.utils.get_column_letter(i+1) for i in range(df.shape[1])]
+            
+        # 4. Quét sạch toàn bộ các ô để loại bỏ triệt để chuỗi "None", "nan", "<NA>"
+        def _clean_cell(val):
+            if pd.isna(val):
+                return ""
+            s = str(val).strip()
+            if s.lower() in ['none', 'nan', '<na>']:
+                return ""
+            if isinstance(val, float) and val.is_integer():
+                return int(val)
+            return val
+            
+        for col in df.columns:
+            df[col] = df[col].apply(_clean_cell)
+            
         return df
     except Exception as e:
         st.error(f"Lỗi khi đọc sheet '{sheet_name}' từ tệp {file_name}: {e}")
@@ -159,7 +213,7 @@ def read_excel_sheet_cached(file_name, sheet_name=None):
 @st.cache_data(ttl=3600, show_spinner=False)
 def get_excel_sheet_names_cached(file_name):
     """Lấy danh sách các sheet trong file Excel."""
-    full_path = os.path.join(OUTPUTS_DIR, file_name)
+    full_path = get_data_file_path(file_name)
     if not os.path.exists(full_path):
         return []
     try:
@@ -169,6 +223,110 @@ def get_excel_sheet_names_cached(file_name):
         return names
     except Exception:
         return []
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def read_matrix_sheet_smart(file_name, sheet_name):
+    """
+    Đọc sheet dạng ma trận 92 xã của các biểu tổng hợp cấp học (MN, TH, THCS, XMC)
+    Tự động ghép dòng tiêu đề đa tầng thành tên cột có nghĩa, loại bỏ None và định dạng chuẩn.
+    """
+    full_path = get_data_file_path(file_name)
+    if not os.path.exists(full_path):
+        return None
+    try:
+        wb = openpyxl.load_workbook(full_path, data_only=True)
+        if sheet_name not in wb.sheetnames:
+            return None
+        ws = wb[sheet_name]
+        
+        # Tìm các mốc dòng: dòng bắt đầu header, dòng dữ liệu đầu tiên, dòng tổng cộng
+        header_start_row = None
+        first_data_row = None
+        last_data_row = None
+        
+        for r in range(1, min(120, ws.max_row + 1)):
+            c1 = str(ws.cell(r, 1).value or '').strip()
+            c2 = str(ws.cell(r, 2).value or '').strip()
+            c3 = str(ws.cell(r, 3).value or '').strip()
+            combined = f"{c1} {c2} {c3}".lower()
+            
+            # Bỏ qua các dòng tiêu đề cơ quan
+            if any(ign in combined for ign in ['thời điểm', 'ủy ban', 'sở giáo dục', 'báo cáo số']):
+                continue
+                
+            if any(k in combined for k in ['stt', 'đơn vị', 'tên xã', 'xã/huyện', 'xã, phường', 'xã/phường', 'trường/nhóm']) or c1.lower() == 'tt':
+                if header_start_row is None:
+                    header_start_row = r
+                    
+            if (c1 == '1' or c2 == '1') and any(k in combined for k in ['xã', 'phường', 'đại phúc', 'tân cương']):
+                if first_data_row is None:
+                    first_data_row = r
+                    
+            if any(k in combined for k in ['tổng cộng', 'cộng']) and r >= 80:
+                last_data_row = r
+                
+        # Nếu là sheet độ tuổi (như M1, 1. TE_TH, 1. THONG KE TTN) không có danh sách xã:
+        if first_data_row is None:
+            # Đọc theo dạng bảng tổng quát
+            rows = []
+            for r in range(1, min(100, ws.max_row + 1)):
+                row_vals = [ws.cell(r, c).value for c in range(1, ws.max_column + 1)]
+                if any(v is not None and str(v).strip() != "" for v in row_vals):
+                    cleaned = []
+                    for val in row_vals:
+                        if val is None or pd.isna(val) or str(val).lower() in ['none', 'nan', '<na>']:
+                            cleaned.append("")
+                        elif isinstance(val, float) and val.is_integer():
+                            cleaned.append(str(int(val)))
+                        elif isinstance(val, (int, float)):
+                            cleaned.append(f"{val:,.2f}" if isinstance(val, float) and not val.is_integer() else f"{val:,}")
+                        else:
+                            cleaned.append(str(val).strip())
+                    rows.append(cleaned)
+            df = pd.DataFrame(rows)
+            df.columns = [openpyxl.utils.get_column_letter(i+1) for i in range(df.shape[1])]
+            return df
+            
+        # Xây dựng tiêu đề cột đa tầng
+        headers = []
+        for c in range(1, ws.max_column + 1):
+            parts = []
+            for r in range(header_start_row, first_data_row):
+                v = ws.cell(r, c).value
+                if v is not None:
+                    txt = str(v).strip().replace('\n', ' ')
+                    if txt and not txt.isdigit() and txt.lower() not in ['none', 'nan'] and txt not in parts:
+                        parts.append(txt)
+            if parts:
+                headers.append(" - ".join(parts))
+            else:
+                headers.append(f"Cột {openpyxl.utils.get_column_letter(c)}")
+                
+        # Đọc dữ liệu các dòng xã đến dòng tổng cộng (hoặc dòng max)
+        end_r = last_data_row if last_data_row else ws.max_row
+        data_rows = []
+        for r in range(first_data_row, end_r + 1):
+            row_vals = [ws.cell(r, c).value for c in range(1, ws.max_column + 1)]
+            # Bỏ qua dòng hoàn toàn rỗng
+            if any(v is not None and str(v).strip() != "" for v in row_vals):
+                cleaned = []
+                for val in row_vals:
+                    if val is None or pd.isna(val) or str(val).lower() in ['none', 'nan', '<na>']:
+                        cleaned.append("")
+                    elif isinstance(val, float) and val.is_integer():
+                        cleaned.append(str(int(val)))
+                    elif isinstance(val, (int, float)):
+                        cleaned.append(f"{val:,.2f}" if isinstance(val, float) and not val.is_integer() else f"{val:,}")
+                    else:
+                        cleaned.append(str(val).strip())
+                data_rows.append(cleaned)
+                
+        df = pd.DataFrame(data_rows, columns=headers)
+        return df
+    except Exception as e:
+        st.error(f"Lỗi khi đọc bảng ma trận: {e}")
+        return None
 
 # ---------------------------------------------------------
 # TẢI DỮ LIỆU BAN ĐẦU
@@ -204,8 +362,12 @@ with col_info:
     </div>
     """, unsafe_allow_html=True)
 
-master_file_path = os.path.join(OUTPUTS_DIR, "SO_CAI_TONG_HOP_PCGD_2026_THAI_NGUYEN.xlsx")
-report_file_path = os.path.join(OUTPUTS_DIR, "BAO_CAO_DOI_SOAT_63_QUY_TAC_PCGD_2026.xlsx")
+master_file_path = get_data_file_path("SO_CAI_TONG_HOP_PCGD_2026_THAI_NGUYEN.xlsx")
+report_filename = "BAO_CAO_DOI_SOAT_60_QUY_TAC_PCGD_2026.xlsx"
+report_file_path = get_data_file_path(report_filename)
+if not os.path.exists(report_file_path):
+    report_filename = "BAO_CAO_DOI_SOAT_63_QUY_TAC_PCGD_2026.xlsx"
+    report_file_path = get_data_file_path(report_filename)
 
 with col_d1:
     if os.path.exists(master_file_path):
@@ -220,15 +382,26 @@ with col_d1:
             )
 
 with col_d2:
-    if os.path.exists(report_file_path):
+    zip_4cap_path = get_data_file_path("BO_DATA_TONG_HOP_4_CAP_2026.zip")
+    if os.path.exists(zip_4cap_path):
+        with open(zip_4cap_path, "rb") as f:
+            st.download_button(
+                label="📦 Tải Bộ Data 4 Cấp (ZIP)",
+                data=f.read(),
+                file_name="BO_DATA_TONG_HOP_4_CAP_2026.zip",
+                mime="application/zip",
+                use_container_width=True,
+                help="Tải trọn bộ 4 file tổng hợp ma trận 92 xã: MN.xlsx, TH.xlsx, THCS.xlsx, XMC.xlsx"
+            )
+    elif os.path.exists(report_file_path):
         with open(report_file_path, "rb") as f:
             st.download_button(
-                label="📥 Tải Báo cáo 63 Quy tắc",
+                label="📥 Tải Báo cáo 60 Quy tắc",
                 data=f.read(),
-                file_name="BAO_CAO_DOI_SOAT_63_QUY_TAC_PCGD_2026.xlsx",
+                file_name=report_filename,
                 mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 use_container_width=True,
-                help="Báo cáo kiểm tra chất lượng và đối soát 63 quy tắc logic"
+                help="Báo cáo kiểm tra chất lượng và đối soát 60 quy tắc logic chuẩn 2026"
             )
 
 st.markdown("<hr style='margin-top: 10px; margin-bottom: 20px; border-color: #e2e8f0;'/>", unsafe_allow_html=True)
@@ -245,8 +418,9 @@ with st.sidebar:
     main_menu = st.radio(
         "Lựa chọn phân hệ:",
         [
+            "📈 Bảng Tổng hợp 4 Cấp học (MN, TH, THCS, XMC)",
             "📊 Tra cứu 33 Biểu Nghiệp vụ",
-            "🛡️ Báo cáo Đối soát 63 Quy tắc",
+            "🛡️ Báo cáo Đối soát 60 Quy tắc",
             "📖 Thông tin & Nguyên tắc Nghiệp vụ"
         ],
         index=0
@@ -259,6 +433,109 @@ with st.sidebar:
     - **Đồng bộ lần cuối:** {sync_time}
     - **Chế độ:** Hiển thị tức thì (Viewer)
     """)
+
+# ---------------------------------------------------------
+# PHÂN HỆ MỚI: BẢNG TỔNG HỢP 4 CẤP HỌC (MA TRẬN 92 XÃ)
+# ---------------------------------------------------------
+if main_menu == "📈 Bảng Tổng hợp 4 Cấp học (MN, TH, THCS, XMC)":
+    st.markdown("### 📈 BẢNG TỔNG HỢP SỐ LIỆU TOÀN TỈNH THEO 4 CẤP HỌC")
+    st.caption("Cấu trúc bảng ma trận 92 xã x các cột chỉ tiêu chuyên môn theo chuẩn Sở GD&ĐT tỉnh Thái Nguyên")
+    
+    LEVEL_TABS = {
+        "🧸 Mầm non (MN.xlsx)": {
+            "file": "TONG_HOP_TOAN_TINH_MN_2026.xlsx",
+            "alt_file": "MN.xlsx",
+            "desc": "Thống kê trẻ em 0-5 tuổi, Đội ngũ GV-NV, Cơ sở vật chất và Thống kê PCGDMN trẻ 5 tuổi."
+        },
+        "🎒 Tiểu học (TH.xlsx)": {
+            "file": "TONG_HOP_TOAN_TINH_TH_2026.xlsx",
+            "alt_file": "TH.xlsx",
+            "desc": "Thống kê trẻ em 6-14 tuổi, Đội ngũ GV, Cơ sở vật chất và Kết quả PCGD Tiểu học."
+        },
+        "📐 THCS (THCS.xlsx)": {
+            "file": "TONG_HOP_TOAN_TINH_THCS_2026.xlsx",
+            "alt_file": "THCS.xlsx",
+            "desc": "Thanh thiếu niên 11-18 tuổi, Kết quả huy động (mẫu 2.1), PCGD THCS (mẫu 2.2), CSVC và Đội ngũ GV."
+        },
+        "📚 Xóa mù chữ (XMC.xlsx)": {
+            "file": "TONG_HOP_TOAN_TINH_XMC_2026.xlsx",
+            "alt_file": "XMC.xlsx",
+            "desc": "Thống kê đạt chuẩn XMC Mức 1 & Mức 2 (15-25t, 15-35t, 15-60t) và Hiện trạng mù chữ các độ tuổi."
+        }
+    }
+    
+    tab_labels = list(LEVEL_TABS.keys())
+    sel_tab = st.radio("Lựa chọn Cấp học:", tab_labels, horizontal=True)
+    tab_info = LEVEL_TABS[sel_tab]
+    
+    target_file = tab_info["file"]
+    if not os.path.exists(get_data_file_path(target_file)):
+        target_file = tab_info["alt_file"]
+        
+    full_target_path = get_data_file_path(target_file)
+    
+    col_desc, col_btn1, col_btn2 = st.columns([2.5, 1, 1])
+    with col_desc:
+        st.info(f"💡 **Mô tả:** {tab_info['desc']}")
+        
+    with col_btn1:
+        if os.path.exists(full_target_path):
+            with open(full_target_path, "rb") as f:
+                st.download_button(
+                    label=f"📥 Tải Excel {target_file}",
+                    data=f.read(),
+                    file_name=target_file,
+                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    use_container_width=True
+                )
+                
+    with col_btn2:
+        zip_path = get_data_file_path("BO_DATA_TONG_HOP_4_CAP_2026.zip")
+        if os.path.exists(zip_path):
+            with open(zip_path, "rb") as f:
+                st.download_button(
+                    label="📦 Tải Trọn Bộ 4 File (ZIP)",
+                    data=f.read(),
+                    file_name="BO_DATA_TONG_HOP_4_CAP_2026.zip",
+                    mime="application/zip",
+                    use_container_width=True
+                )
+
+    if os.path.exists(full_target_path):
+        sheets = get_excel_sheet_names_cached(target_file)
+        # Lọc bỏ các sheet phụ kỹ thuật nếu có
+        valid_sheets = [s for s in sheets if not (s.startswith("NHAP") or s.startswith("DU") or s.startswith("CHUYEN"))]
+        
+        col_s1, col_s2 = st.columns([1.5, 2])
+        with col_s1:
+            selected_matrix_sheet = st.selectbox("📄 Chọn Sheet biểu mẫu cần xem:", valid_sheets, index=0)
+            
+        with col_s2:
+            search_commune = st.text_input("🔍 Tìm kiếm theo Tên Xã / Phường / Chỉ tiêu:", placeholder="Nhập tên xã (ví dụ: Tân Cương, Yên Trạch...)")
+            
+        df_matrix = read_matrix_sheet_smart(target_file, selected_matrix_sheet)
+        if df_matrix is not None and not df_matrix.empty:
+            if search_commune.strip():
+                q = search_commune.strip().lower()
+                mask = df_matrix.astype(str).apply(lambda row: row.str.lower().str.contains(q, na=False).any(), axis=1)
+                # Luôn giữ lại dòng tổng cộng nếu có
+                tot_mask = df_matrix.iloc[:, :3].astype(str).apply(lambda r: r.str.lower().str.contains("tổng|cộng", na=False).any(), axis=1)
+                df_show = df_matrix[mask | tot_mask]
+                st.caption(f"Tìm thấy **{len(df_show)}** dòng (đã bao gồm dòng Tổng cộng).")
+            else:
+                df_show = df_matrix
+                st.caption(f"Bảng số liệu ma trận: **{len(df_show)}** hàng x **{len(df_show.columns)}** cột.")
+                
+            st.dataframe(
+                df_show,
+                use_container_width=True,
+                height=min(600, 40 + len(df_show) * 35)
+            )
+        else:
+            st.warning(f"Không thể đọc dữ liệu hoặc sheet '{selected_matrix_sheet}' rỗng.")
+    else:
+        st.error(f"Không tìm thấy tệp {target_file} trong thư mục dữ liệu.")
+
 
 # ---------------------------------------------------------
 # PHÂN HỆ 1: TRA CỨU 33 BIỂU MẪU NGHIỆP VỤ
@@ -311,13 +588,30 @@ if main_menu == "📊 Tra cứu 33 Biểu Nghiệp vụ":
         excel_name = current_info.get("excel_file", f"TONG_HOP_THU_{selected_code}_PCGD_2026.xlsx")
         sheet_title = current_info.get("name", selected_sheet_label)
         
+        # Kiểm tra file lẻ hoặc fallback từ Sổ Cái Master 33 Biểu
+        available_sheets = get_excel_sheet_names_cached(excel_name)
+        active_excel_file = excel_name
+        is_from_master = False
+        
+        if not available_sheets:
+            # Fallback thông minh: Đọc trực tiếp từ Sổ cái Master 33 Biểu nếu chưa up đủ 33 file lẻ
+            master_name = "SO_CAI_TONG_HOP_PCGD_2026_THAI_NGUYEN.xlsx"
+            master_sheets = get_excel_sheet_names_cached(master_name)
+            if selected_code in master_sheets:
+                available_sheets = [selected_code]
+                active_excel_file = master_name
+                is_from_master = True
+
         # Tiêu đề biểu & Nút tải Excel của biểu
         c_title, c_btn = st.columns([3, 1])
         with c_title:
             st.markdown(f"### 📑 Biểu {selected_code}: {sheet_title}")
-            st.caption(f"Khối: **{current_info.get('group', 'Chuyên môn')}** | Tệp kết quả: `{excel_name}`")
+            if is_from_master:
+                st.caption(f"Khối: **{current_info.get('group', 'Chuyên môn')}** | Nguồn dữ liệu: `Sổ cái Master (Sheet {selected_code})`")
+            else:
+                st.caption(f"Khối: **{current_info.get('group', 'Chuyên môn')}** | Tệp kết quả: `{excel_name}`")
         with c_btn:
-            single_file_path = os.path.join(OUTPUTS_DIR, excel_name)
+            single_file_path = get_data_file_path(excel_name)
             if os.path.exists(single_file_path):
                 with open(single_file_path, "rb") as f:
                     st.download_button(
@@ -327,6 +621,16 @@ if main_menu == "📊 Tra cứu 33 Biểu Nghiệp vụ":
                         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                         use_container_width=True
                     )
+            elif os.path.exists(master_file_path):
+                with open(master_file_path, "rb") as f:
+                    st.download_button(
+                        label=f"📥 Tải Sổ cái ({selected_code})",
+                        data=f.read(),
+                        file_name="SO_CAI_TONG_HOP_PCGD_2026_THAI_NGUYEN.xlsx",
+                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        use_container_width=True,
+                        help=f"Tải Sổ cái Master hợp nhất chứa đầy đủ số liệu Biểu {selected_code}"
+                    )
         
         # KPI Metrics tóm tắt
         metrics = current_info.get("summary_metrics", {})
@@ -335,15 +639,7 @@ if main_menu == "📊 Tra cứu 33 Biểu Nghiệp vụ":
             m_cols = st.columns(len(metrics))
             for idx, (m_label, m_val) in enumerate(metrics.items()):
                 with m_cols[idx]:
-                    st.markdown(f"""
-                    <div class="metric-card">
-                        <div class="metric-label">{m_label}</div>
-                        <div class="metric-value">{m_val}</div>
-                    </div>
-                    """, unsafe_allow_html=True)
-        
-        # Đọc các sheet của file Excel này
-        available_sheets = get_excel_sheet_names_cached(excel_name)
+                    st.metric(label=m_label, value=m_val)
         
         if not available_sheets:
             st.warning(f"Chưa tìm thấy tệp kết quả `{excel_name}` hoặc tệp không có dữ liệu.")
@@ -351,7 +647,7 @@ if main_menu == "📊 Tra cứu 33 Biểu Nghiệp vụ":
             tabs = st.tabs([f"📄 {sname}" for sname in available_sheets])
             for idx, sname in enumerate(available_sheets):
                 with tabs[idx]:
-                    df_sheet = read_excel_sheet_cached(excel_name, sname)
+                    df_sheet = read_excel_sheet_cached(active_excel_file, sname)
                     if df_sheet is not None:
                         # Nếu là sheet chi tiết theo xã, hỗ trợ tìm kiếm nhanh theo tên xã
                         is_detail_sheet = "CHI_TIET" in sname or "XA" in sname
@@ -390,19 +686,23 @@ if main_menu == "📊 Tra cứu 33 Biểu Nghiệp vụ":
                         st.info("Không có dữ liệu hiển thị.")
 
 # ---------------------------------------------------------
-# PHÂN HỆ 2: BÁO CÁO ĐỐI SOÁT 63 QUY TẮC KIỂM TRA
+# PHÂN HỆ 2: BÁO CÁO ĐỐI SOÁT 60 QUY TẮC KIỂM TRA
 # ---------------------------------------------------------
-elif main_menu == "🛡️ Báo cáo Đối soát 63 Quy tắc":
-    st.markdown("### 🛡️ BÁO CÁO ĐỐI SOÁT CHẤT LƯỢNG & 63 QUY TẮC LOGIC LIÊN BIỂU")
+elif main_menu == "🛡️ Báo cáo Đối soát 60 Quy tắc":
+    st.markdown("### 🛡️ BÁO CÁO ĐỐI SOÁT CHẤT LƯỢNG & 60 QUY TẮC LOGIC LIÊN THÔNG (PHIÊN BẢN 2026.3)")
     st.write(
-        "Hệ thống tự động rà soát chéo giữa các biểu mẫu (Mầm non, Tiểu học, THCS, Xóa mù chữ) "
-        "để phát hiện mâu thuẫn số học, công thức lỗi hoặc số liệu nộp sai lệch từ cấp xã."
+        "Hệ thống tự động rà soát chéo giữa 33 biểu mẫu PCGD - XMC theo 60 quy tắc chuẩn hóa "
+        "(Đã loại bỏ MN-01, MN-02; phân biệt rõ 49 quy tắc BẬT và 11 quy tắc CHỜ XÁC NHẬN)."
     )
     
-    report_sheets = get_excel_sheet_names_cached("BAO_CAO_DOI_SOAT_63_QUY_TAC_PCGD_2026.xlsx")
+    actual_report_file = "BAO_CAO_DOI_SOAT_60_QUY_TAC_PCGD_2026.xlsx"
+    if not os.path.exists(get_data_file_path(actual_report_file)):
+        actual_report_file = "BAO_CAO_DOI_SOAT_63_QUY_TAC_PCGD_2026.xlsx"
+
+    report_sheets = get_excel_sheet_names_cached(actual_report_file)
     
     if not report_sheets:
-        st.error("Không tìm thấy tệp `BAO_CAO_DOI_SOAT_63_QUY_TAC_PCGD_2026.xlsx` trong thư mục `outputs/`.")
+        st.error(f"Không tìm thấy tệp `{actual_report_file}` trong thư mục `outputs/`.")
     else:
         # Tên các tab thân thiện
         tab_names = []
@@ -410,7 +710,7 @@ elif main_menu == "🛡️ Báo cáo Đối soát 63 Quy tắc":
             if "TONG_QUAN" in s:
                 tab_names.append("🌐 1. Tổng quan Toàn tỉnh")
             elif "DOI_SOAT" in s:
-                tab_names.append("⚖️ 2. Đối soát Cấp tỉnh (63 Quy tắc)")
+                tab_names.append("⚖️ 2. Đối soát Cấp tỉnh (60 Quy tắc)")
             elif "DASHBOARD" in s:
                 tab_names.append("📊 3. Dashboard Đánh giá 92 Xã")
             elif "SAI_LECH" in s:
@@ -422,7 +722,7 @@ elif main_menu == "🛡️ Báo cáo Đối soát 63 Quy tắc":
         
         for idx, sname in enumerate(report_sheets):
             with r_tabs[idx]:
-                df_rep = read_excel_sheet_cached("BAO_CAO_DOI_SOAT_63_QUY_TAC_PCGD_2026.xlsx", sname)
+                df_rep = read_excel_sheet_cached(actual_report_file, sname)
                 if df_rep is not None:
                     # Cho phép tìm kiếm trên dashboard xã hoặc bảng sai lệch
                     if "DASHBOARD" in sname or "SAI_LECH" in sname:

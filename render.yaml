@@ -3,9 +3,9 @@ services:
     name: pcgd-thai-nguyen-webapp
     runtime: python
     buildCommand: pip install -r requirements.txt
-    startCommand: streamlit run app.py --server.port $PORT --server.address 0.0.0.0 --server.headless true
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120
+    healthCheckPath: /healthz
     envVars:
       - key: PYTHON_VERSION
-        value: 3.11.9
+        value: 3.13.9
     plan: free
-

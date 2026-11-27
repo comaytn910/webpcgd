@@ -1,0 +1,1253 @@
+[
+  {
+    "path": "core/data_freshness.py",
+    "lines": 129,
+    "definitions": [
+      "get_data_state",
+      "save_sync_metadata",
+      "check_data_freshness"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "core/excel_reader.py",
+    "lines": 179,
+    "definitions": [
+      "scan_data_directory",
+      "get_sheets_from_zip",
+      "inspect_single_file"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "core/fast_excel.py",
+    "lines": 168,
+    "definitions": [
+      "parse_shared_strings",
+      "get_sheet_target_path",
+      "fast_read_sheet"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "config/communes.py",
+    "lines": 56,
+    "definitions": [
+      "load_canonical_communes",
+      "normalize_text",
+      "match_commune_name"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "config/reconcile_rules.py",
+    "lines": 839,
+    "definitions": [
+      "get_reconcile_rules"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "config/sheets_catalog.py",
+    "lines": 51,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m0_m1.py",
+    "lines": 357,
+    "definitions": [
+      "parse_cell_value",
+      "process_0_m1"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m0_m2.py",
+    "lines": 184,
+    "definitions": [
+      "parse_m2_val",
+      "process_0_m2"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m0_m3.py",
+    "lines": 200,
+    "definitions": [
+      "parse_m3_val",
+      "process_0_m3"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m0_m4.py",
+    "lines": 259,
+    "definitions": [
+      "parse_m4_val",
+      "process_0_m4"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m0_m5.py",
+    "lines": 251,
+    "definitions": [
+      "parse_m5_cell_value",
+      "process_0_m5"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m0_m6.py",
+    "lines": 190,
+    "definitions": [
+      "parse_m6_cell_value",
+      "process_0_m6"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m0_m7.py",
+    "lines": 171,
+    "definitions": [
+      "process_0_m7"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m1_m1.py",
+    "lines": 259,
+    "definitions": [
+      "parse_m1_cell_value",
+      "process_1_m1"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m1_m2.py",
+    "lines": 175,
+    "definitions": [
+      "clean_num",
+      "process_1_m2"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m1_m3.py",
+    "lines": 144,
+    "definitions": [
+      "clean_num",
+      "process_1_m3"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m1_m4.py",
+    "lines": 136,
+    "definitions": [
+      "clean_num",
+      "process_1_m4"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m1_m5.py",
+    "lines": 208,
+    "definitions": [
+      "parse_m5_cell_value",
+      "process_1_m5"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m1_m6.py",
+    "lines": 211,
+    "definitions": [
+      "clean_num",
+      "process_1_m6"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m1_m7.py",
+    "lines": 230,
+    "definitions": [
+      "clean_num",
+      "process_1_m7"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m2_m1.py",
+    "lines": 332,
+    "definitions": [
+      "parse_m2_cell_value",
+      "process_2_m1"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m2_m10.py",
+    "lines": 140,
+    "definitions": [
+      "clean_num",
+      "process_2_m10"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m2_m2.py",
+    "lines": 174,
+    "definitions": [
+      "clean_num",
+      "process_2_m2"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m2_m3.py",
+    "lines": 165,
+    "definitions": [
+      "clean_num",
+      "process_2_m3"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m2_m4.py",
+    "lines": 137,
+    "definitions": [
+      "clean_num",
+      "process_2_m4"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m2_m5.py",
+    "lines": 203,
+    "definitions": [
+      "clean_num",
+      "process_2_m5"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m2_m6.py",
+    "lines": 102,
+    "definitions": [
+      "clean_num",
+      "process_2_m6"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m2_m7.py",
+    "lines": 213,
+    "definitions": [
+      "clean_num",
+      "process_2_m7"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m2_m8.py",
+    "lines": 228,
+    "definitions": [
+      "clean_num",
+      "process_2_m8"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m2_m9.py",
+    "lines": 125,
+    "definitions": [
+      "clean_num",
+      "process_2_m9"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m3_m1.py",
+    "lines": 155,
+    "definitions": [
+      "is_dat_chuan",
+      "process_3_m1_single_file",
+      "aggregate_3_m1"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m3_m2.py",
+    "lines": 150,
+    "definitions": [
+      "is_dat_chuan",
+      "process_3_m2_single_file",
+      "aggregate_3_m2"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m3_m3.py",
+    "lines": 150,
+    "definitions": [
+      "is_dat_chuan",
+      "process_3_m3_single_file",
+      "aggregate_3_m3"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m3_m4.py",
+    "lines": 11,
+    "definitions": [
+      "process_3_m4_single_file",
+      "aggregate_3_m4"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m3_m5.py",
+    "lines": 11,
+    "definitions": [
+      "process_3_m5_single_file",
+      "aggregate_3_m5"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m3_m6.py",
+    "lines": 11,
+    "definitions": [
+      "process_3_m6_single_file",
+      "aggregate_3_m6"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m3_m7.py",
+    "lines": 11,
+    "definitions": [
+      "process_3_m7_single_file",
+      "aggregate_3_m7"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m3_m8.py",
+    "lines": 11,
+    "definitions": [
+      "process_3_m8_single_file",
+      "aggregate_3_m8"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m3_m9.py",
+    "lines": 11,
+    "definitions": [
+      "process_3_m9_single_file",
+      "aggregate_3_m9"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "processors/m3_mu_chu.py",
+    "lines": 194,
+    "definitions": [
+      "parse_num",
+      "process_3_mu_chu_single_file",
+      "aggregate_3_mu_chu"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "exporters/excel_exporter.py",
+    "lines": 4837,
+    "definitions": [
+      "export_0_m1_test",
+      "export_0_m5_test",
+      "export_0_m6_test",
+      "export_1_m1_test",
+      "export_2_m1_test",
+      "export_0_m2_test",
+      "export_0_m3_test",
+      "export_0_m4_test",
+      "export_0_m7_test",
+      "export_1_m2_test",
+      "export_1_m3_test",
+      "export_1_m4_test",
+      "export_1_m5_test",
+      "export_1_m6_test",
+      "export_1_m7_test",
+      "export_2_m2_test",
+      "export_2_m3_test",
+      "export_2_m4_test",
+      "export_2_m5_test",
+      "export_2_m6_test",
+      "export_2_m7_test",
+      "export_2_m8_test",
+      "export_2_m9_test",
+      "export_2_m10_test",
+      "export_3_m1_test",
+      "export_3_m2_test",
+      "export_3_m3_test",
+      "export_3_mu_chu_test",
+      "export_3_m4_test",
+      "export_3_m5_test",
+      "export_3_m6_test",
+      "export_3_m7_test",
+      "export_3_m8_test",
+      "export_3_m9_test"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "ui/app.py",
+    "lines": 838,
+    "definitions": [
+      "load_aggregated_cache"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "ui/tkinter_app.py",
+    "lines": 651,
+    "definitions": [
+      "PCGDDesktopApp"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "webapp/app.py",
+    "lines": 4,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "webapp/excel_tables.py",
+    "lines": 53,
+    "definitions": [
+      "normalize",
+      "display",
+      "read_table"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "webapp/viewer.py",
+    "lines": 136,
+    "definitions": [
+      "data_dir",
+      "read_json",
+      "sheet_names",
+      "workbook_sheets",
+      "catalogue",
+      "allowed_files",
+      "index",
+      "table",
+      "download",
+      "health",
+      "unavailable",
+      "run_local"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "webapp_light/app.py",
+    "lines": 4,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "webapp_light/excel_tables.py",
+    "lines": 53,
+    "definitions": [
+      "normalize",
+      "display",
+      "read_table"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "webapp_light/viewer.py",
+    "lines": 136,
+    "definitions": [
+      "data_dir",
+      "read_json",
+      "sheet_names",
+      "workbook_sheets",
+      "catalogue",
+      "allowed_files",
+      "index",
+      "table",
+      "download",
+      "health",
+      "unavailable",
+      "run_local"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "tests/test_0_m2.py",
+    "lines": 105,
+    "definitions": [
+      "test_0_m2"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "tests/test_0_m3.py",
+    "lines": 112,
+    "definitions": [
+      "test_0_m3"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "tests/test_0_m4.py",
+    "lines": 158,
+    "definitions": [
+      "test_0_m4"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "tests/test_0_m5.py",
+    "lines": 92,
+    "definitions": [
+      "test_0_m5_pipeline"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "tests/test_0_m6.py",
+    "lines": 97,
+    "definitions": [
+      "test_0_m6_pipeline"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "tests/test_0_m7.py",
+    "lines": 93,
+    "definitions": [
+      "test_0_m7"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "tests/test_1_m1.py",
+    "lines": 94,
+    "definitions": [
+      "test_1_m1_pipeline"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "tests/test_1_m2.py",
+    "lines": 97,
+    "definitions": [
+      "test_1_m2_pipeline"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "tests/test_1_m3.py",
+    "lines": 98,
+    "definitions": [
+      "test_1_m3_pipeline"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "tests/test_1_m4.py",
+    "lines": 93,
+    "definitions": [
+      "test_1_m4_pipeline"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "tests/test_1_m5.py",
+    "lines": 122,
+    "definitions": [
+      "TestProcess1M5"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "tests/test_1_m6.py",
+    "lines": 94,
+    "definitions": [
+      "TestProcess1M6"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "tests/test_1_m7.py",
+    "lines": 95,
+    "definitions": [
+      "test_1_m7_aggregation"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "tests/test_2_m1.py",
+    "lines": 214,
+    "definitions": [
+      "test_deduplication_and_loading_2_m1",
+      "test_real_data_independent_reconciliation_2_m1",
+      "test_export_and_formatting_2_m1",
+      "test_regression_0_m1"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "tests/test_2_m10.py",
+    "lines": 104,
+    "definitions": [
+      "TestProcess2M10"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "tests/test_2_m2.py",
+    "lines": 117,
+    "definitions": [
+      "test_2_m2_aggregation"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "tests/test_2_m3.py",
+    "lines": 104,
+    "definitions": [
+      "test_2_m3_aggregation"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "tests/test_2_m4.py",
+    "lines": 96,
+    "definitions": [
+      "test_2_m4_aggregation"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "tests/test_2_m5.py",
+    "lines": 113,
+    "definitions": [
+      "test_2_m5_aggregation"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "tests/test_2_m6.py",
+    "lines": 78,
+    "definitions": [
+      "test_2_m6_aggregation"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "tests/test_2_m7.py",
+    "lines": 99,
+    "definitions": [
+      "TestProcess2M7"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "tests/test_2_m8.py",
+    "lines": 100,
+    "definitions": [
+      "TestProcess2M8"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "tests/test_2_m9.py",
+    "lines": 107,
+    "definitions": [
+      "TestProcess2M9"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "tests/test_3_m1.py",
+    "lines": 85,
+    "definitions": [
+      "test_3_m1"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "tests/test_3_m2.py",
+    "lines": 86,
+    "definitions": [
+      "test_3_m2"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "tests/test_3_m3.py",
+    "lines": 86,
+    "definitions": [
+      "test_3_m3"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "tests/test_3_m4_to_m9.py",
+    "lines": 146,
+    "definitions": [
+      "test_single_sheet",
+      "main"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "tests/test_block_3m_pipeline.py",
+    "lines": 267,
+    "definitions": [
+      "verify_exported_excel",
+      "run_pipeline_test"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "tests/test_data_freshness_scenarios.py",
+    "lines": 80,
+    "definitions": [
+      "test_freshness"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "tests/test_flask_viewer.py",
+    "lines": 109,
+    "definitions": [
+      "FlaskViewerTests"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "tests/test_run_all_92_communes.py",
+    "lines": 115,
+    "definitions": [
+      "test_pipeline_92"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "tests/test_setup_error_handling.py",
+    "lines": 119,
+    "definitions": [
+      "test_error_handling"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "tests/test_startup_and_stop_scenarios.py",
+    "lines": 196,
+    "definitions": [
+      "run_powershell",
+      "is_port_in_use",
+      "run_tests"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/analyze_0_m1.py",
+    "lines": 77,
+    "definitions": [
+      "analyze_sheet_0_m1"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/audit_0_m5_contribution.py",
+    "lines": 122,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/benchmark_fast_read.py",
+    "lines": 35,
+    "definitions": [
+      "benchmark_fast_read"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/build_audit_report_63_rules.py",
+    "lines": 558,
+    "definitions": [
+      "style_header_row",
+      "auto_fit_columns",
+      "build_audit_report"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/build_initiative_document.py",
+    "lines": 96,
+    "definitions": [
+      "paragraph",
+      "table",
+      "main"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/build_province_master_workbook.py",
+    "lines": 145,
+    "definitions": [
+      "copy_sheet_data",
+      "build_master_workbook"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/calc_1_m4_totals.py",
+    "lines": 66,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/chay_tong_hop_song_song.py",
+    "lines": 528,
+    "definitions": [
+      "parse_standard_sheet_rows",
+      "parse_mu_chu_sheet_rows",
+      "extract_commune_xmc_all_sheets",
+      "run_parallel_aggregation"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/check_0_m4_col_l.py",
+    "lines": 69,
+    "definitions": [
+      "inspect_0_m4_all"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/check_1_m2_diffs.py",
+    "lines": 54,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/check_1_m3_totals.py",
+    "lines": 69,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/check_1_m4_communes.py",
+    "lines": 40,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/check_missing_communes.py",
+    "lines": 36,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/check_xmc_none.py",
+    "lines": 46,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/classify_all_sheets.py",
+    "lines": 92,
+    "definitions": [
+      "inspect_sheet_structure",
+      "main"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/create_backup.py",
+    "lines": 92,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/create_desktop_shortcut.py",
+    "lines": 52,
+    "definitions": [
+      "create_desktop_shortcut"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/fast_zip_reader_test.py",
+    "lines": 88,
+    "definitions": [
+      "get_sheet_target",
+      "read_sheet_cells_fast",
+      "test_fast_reader"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/find_xmc_diff_exact.py",
+    "lines": 150,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/inspect_0_m1_table.py",
+    "lines": 39,
+    "definitions": [
+      "main"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/inspect_0_m2.py",
+    "lines": 37,
+    "definitions": [
+      "inspect_0_m2_files"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/inspect_0_m2_formulas.py",
+    "lines": 23,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/inspect_0_m2_template.py",
+    "lines": 27,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/inspect_0_m3_details.py",
+    "lines": 44,
+    "definitions": [
+      "inspect_0_m3"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/inspect_0_m4.py",
+    "lines": 51,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/inspect_0_m5.py",
+    "lines": 53,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/inspect_0_m6.py",
+    "lines": 53,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/inspect_1_m1.py",
+    "lines": 53,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/inspect_1_m2.py",
+    "lines": 57,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/inspect_1_m2_cols.py",
+    "lines": 22,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/inspect_1_m2_formulas.py",
+    "lines": 41,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/inspect_1_m2_real.py",
+    "lines": 53,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/inspect_1_m3.py",
+    "lines": 37,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/inspect_1_m4.py",
+    "lines": 44,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/inspect_1_m4_formulas.py",
+    "lines": 23,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/inspect_2_m1.py",
+    "lines": 29,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/inspect_criteria_2_m1.py",
+    "lines": 18,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/inspect_lists.py",
+    "lines": 17,
+    "definitions": [
+      "inspect_specific_sheets"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/inspect_m0_m2_m3_m4.py",
+    "lines": 42,
+    "definitions": [
+      "inspect_sheet"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/inspect_output_0_m1_92.py",
+    "lines": 44,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/inspect_output_2_m1.py",
+    "lines": 25,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/inspect_output_sheets.py",
+    "lines": 16,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/inspect_phuc_loc_rows.py",
+    "lines": 24,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/inspect_phuc_loc_xmc.py",
+    "lines": 78,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/inspect_q8_q9.py",
+    "lines": 31,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/inspect_row9.py",
+    "lines": 19,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/inspect_top_0_m5.py",
+    "lines": 69,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/inventory_all_communes.py",
+    "lines": 177,
+    "definitions": [
+      "get_sheets_from_zip",
+      "run_inventory"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/investigate_0_m5.py",
+    "lines": 145,
+    "definitions": [
+      "investigate_template",
+      "investigate_communes"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/investigate_xmc_discrepancies.py",
+    "lines": 103,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/pack_webapp_light.py",
+    "lines": 68,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/pack_webapp_zip.py",
+    "lines": 49,
+    "definitions": [
+      "make_zip"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/print_0_m1.py",
+    "lines": 35,
+    "definitions": [
+      "main"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/print_sheets_summary.py",
+    "lines": 17,
+    "definitions": [
+      "main"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/run_all_ready_sheets.py",
+    "lines": 218,
+    "definitions": [
+      "run_all"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/run_remaining_4_sheets.py",
+    "lines": 88,
+    "definitions": [
+      "run_remaining"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/setup_new_machine.py",
+    "lines": 153,
+    "definitions": [
+      "log_error",
+      "check_internet",
+      "check_python_version",
+      "setup"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/start_webapp_daemon.py",
+    "lines": 17,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/survey_all_1_m2.py",
+    "lines": 60,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/survey_all_1_m2_fast.py",
+    "lines": 77,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/survey_all_1_m3.py",
+    "lines": 95,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/survey_all_1_m4.py",
+    "lines": 57,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/survey_audit_rules_92.py",
+    "lines": 101,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/survey_template.py",
+    "lines": 86,
+    "definitions": [
+      "analyze_workbook"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/sync_to_webapp.py",
+    "lines": 66,
+    "definitions": [
+      "sync_data"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/test_calc_0_m4.py",
+    "lines": 56,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/test_fast_accuracy.py",
+    "lines": 56,
+    "definitions": [
+      "test_fast_vs_openpyxl"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/test_stream_0_m7.py",
+    "lines": 85,
+    "definitions": [
+      "test_stream_0_m7"
+    ],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/trace_xmc_92_source.py",
+    "lines": 140,
+    "definitions": [],
+    "status": "parsed"
+  },
+  {
+    "path": "scripts/verify_criteria_2_m1.py",
+    "lines": 40,
+    "definitions": [],
+    "status": "parsed"
+  }
+]
